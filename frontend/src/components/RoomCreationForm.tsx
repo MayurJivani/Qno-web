@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { clubPlayer } from '../utils/ClubPlayer';
 
 interface RoomCreationFormProps {
   inputPlayerName: string;
@@ -26,6 +27,7 @@ const RoomCreationForm: React.FC<RoomCreationFormProps> = ({
 }) => {
   const navigate = useNavigate();
   const [hasStoredSession, setHasStoredSession] = useState(false);
+  const [club] = useState(clubPlayer);
 
   useEffect(() => {
     // Check if there's a stored session that can be reconnected
@@ -78,6 +80,13 @@ const RoomCreationForm: React.FC<RoomCreationFormProps> = ({
           autoFocus
           style={{ fontFamily: "'Press Start 2P', cursive", imageRendering: "pixelated" }}
         />
+        {club ? (
+          <div className="text-yellow-300 text-[10px] text-center">Futile Club: {club.name ?? 'signed in'}</div>
+        ) : (
+          <a href="/auth/club/start" className="text-yellow-300 hover:text-white hover:underline text-[10px] text-center">
+            Sign in with Futile Club
+          </a>
+        )}
       </div>
       <div className="flex flex-col gap-3 w-full">
         <button

@@ -2,7 +2,7 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   transform: {
-    '^.+\\.tsx?$': 'ts-jest', // Ensures TypeScript files are transformed
+    '^.+\\.[jt]sx?$': 'ts-jest', // Ensures TypeScript files (and the copied club-sso.js) are transformed
   },
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'node'],
   testTimeout: 10000, // 10 seconds

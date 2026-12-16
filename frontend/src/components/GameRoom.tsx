@@ -10,6 +10,7 @@ import PlayableCardModal from './PlayableCardModal';
 import GameBoard from './GameBoard';
 import EntanglementSelectionModal from './EntanglementSelectionModal';
 import WebSocketLogWindow, { WSLogEntry } from './WebSocketLogWindow';
+import { clubPlayer } from '../utils/ClubPlayer';
 
 interface WSMessage {
   type: string;
@@ -25,7 +26,7 @@ const GameRoom: React.FC = () => {
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [sessionToken, setSessionToken] = useState<string | null>(null);
   const [inputRoomId, setInputRoomId] = useState('');
-  const [inputPlayerName, setInputPlayerName] = useState<string>('');
+  const [inputPlayerName, setInputPlayerName] = useState<string>(() => clubPlayer()?.name?.slice(0, 20) ?? '');
   const [playerNames, setPlayerNames] = useState<Record<string, string>>({});
   const [ready, setReady] = useState(false);
   const [isHost, setIsHost] = useState(false);

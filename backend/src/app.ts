@@ -5,6 +5,8 @@ import path from 'path';
 import dotenv from 'dotenv';
 import { setupWebSocketServer } from './scripts/WebSocket';
 import { Logger } from './utils/Logger';
+import { createClubSso } from './scripts/club-sso';
+import { mountClubAuth } from './scripts/ClubAuth';
 
 dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
@@ -35,6 +37,12 @@ app.use(express.static(frontendDistPath));
 app.get('/health', (_req: Request, res: Response) => {
   res.json({ status: 'healthy', timestamp: new Date().toISOString() });
 });
+
+mountClubAuth(app, createClubSso({
+  client: 'qno',
+  publicUrl: process.env.PUBLIC_URL || `http://localhost:${PORT}`,
+  clubUrl: process.env.CLUB_URL || undefined,
+}));
 
 // Serve frontend app for all non-API routes
 app.get('/{*path}', (_req: Request, res: Response) => {

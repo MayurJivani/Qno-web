@@ -10,13 +10,13 @@ export default function AboutPage() {
       bio: "Sentient Brainrot",
       skills: "Monster drank - 5",
       quote: "Listening Peter cat recoring co.",
-      image: "/MayurXD.png",
+      image: "/MayurXD.webp",
     },
     {
       bio: "Rizzwik",
       skills: "Laptops broken - 1",
       quote: "Listening Skyrim Music🎵",
-      image: "/Ritz.png",
+      image: "/Ritz.webp",
     },
   ];
 

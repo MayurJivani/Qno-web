@@ -237,7 +237,7 @@ const GameBoard: React.FC<GameBoardProps> = ({
               cards={cards}
               isLightSideActive={!isLightSideActive}
               onClick={isSelectable ? (card: Card) => {
-                if (!card.id) return;
+                if (card.id === undefined) return;
                 onTeleportationSelect(card, id);
               } : undefined}
               isSelectable={isSelectable}

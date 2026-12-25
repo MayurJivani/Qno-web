@@ -61,6 +61,26 @@ describe('Server authority over game state', () => {
         p1.close(); p2.close();
     });
 
+    test('a drawn-card decision out of turn is refused', async () => {
+        const { p1, p2, room, p2Id } = await startTwoPlayerGame();
+        const card = room.players.get(p2Id)!.getHandCards()[0];
+        room.drawnCardAwaitingDecision!.set(p2Id, card);
+        p2.send({ type: 'DRAWN_CARD_DECISION', decision: 'KEEP' });
+        expect((await p2.waitFor('ERROR')).message).toContain('not your turn');
+        expect(room.drawnCardAwaitingDecision!.has(p2Id)).toBe(true);
+        p1.close(); p2.close();
+    });
+
+    test('disconnecting with a drawn card pending drops the prompt', async () => {
+        const { p1, p2, room, p1Id } = await startTwoPlayerGame();
+        room.drawnCardAwaitingDecision!.set(p1Id, room.players.get(p1Id)!.getHandCards()[0]);
+        p1.close();
+        await p2.waitFor('TURN_SKIPPED');
+        expect(room.drawnCardAwaitingDecision!.has(p1Id)).toBe(false);
+        room.disconnectedPlayers.forEach(d => clearTimeout(d.timer));
+        p2.close();
+    });
+
     test('a finished teleportation cannot be replayed to keep stealing cards', async () => {
         const { p1, p2, room, p1Id, p2Id } = await startTwoPlayerGame();
         room.teleportationState = { awaitingPlayerId: p1Id, status: 'COMPLETED' };

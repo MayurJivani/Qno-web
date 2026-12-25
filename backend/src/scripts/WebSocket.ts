@@ -309,6 +309,9 @@ const handlePlayerDisconnect = (ws: WebSocket, roomId?: string, playerId?: strin
 		}
 	}, 30000); // 30 second grace period
 
+	// A pending PLAY/KEEP prompt is lost on disconnect, so treat it as KEEP or the player could never act again.
+	room.drawnCardAwaitingDecision?.delete(playerID);
+
 	// If it's the disconnected player's turn, advance to next player
 	if (room.turnManager && room.turnManager.getCurrentPlayerId() === playerID) {
 		// Skip their turn and move to next player

@@ -478,6 +478,10 @@ export class GameManager {
     }
 
     public static handleDrawnCardDecision(room: GameRoom, player: Player, decision: 'PLAY' | 'KEEP') {
+        if (room.status !== GameRoomStatus.IN_PROGRESS || room.getCurrentPlayerId() !== player.id) {
+            player.sendMessage({ type: 'ERROR', message: 'It is not your turn.' });
+            return;
+        }
         const drawnCard = room.drawnCardAwaitingDecision?.get(player.id);
         if (!drawnCard) {
             player.sendMessage({ type: 'ERROR', message: 'No drawn card awaiting decision' });

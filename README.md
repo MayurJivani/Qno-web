@@ -61,7 +61,7 @@ Create a room, share the room ID, everyone joins with it. All players hit Ready,
 
 ## Running it locally
 
-Needs Node (the Docker image uses Node 22).
+Needs Node (the Docker image uses Node 26).
 
 Build both halves and serve them from one process:
 

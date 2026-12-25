@@ -18,7 +18,11 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
     },
     rules: {
-      ...reactHooks.configs.recommended.rules,
+      // v7's recommended set adds the React Compiler rules; keep the classic two until the app adopts the compiler.
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+      // Colours/ActionCards namespaces mirror the backend enums.
+      '@typescript-eslint/no-namespace': 'off',
       'react-refresh/only-export-components': [
         'warn',
         { allowConstantExport: true },

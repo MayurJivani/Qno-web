@@ -4,6 +4,7 @@ import { Colours } from '../../enums/cards/Colours';
 import { Card } from '../../models/Card';
 import { setupWebSocket } from '../../scripts/WebSocket';
 import { WebSockTestClient } from '../clients/WebSocketTestClient';
+import { giveCard } from '../clients/giveCard';
 import { CardFace } from '../../enums/cards/CardFace';
 
 let server: http.Server;
@@ -67,10 +68,10 @@ test('Each player should receive correct hand and opponent hand', async () => {
 
 
     const cardOnTopOfDiscardPile: CardFace = discardPileTopP1.card;
-    let playCard: Card = new Card(1, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Light.Pauli_X }, { colour: Colours.Dark.Orange, value: "9" });
+    let playCard: Card = new Card(1001, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Light.Pauli_X }, { colour: Colours.Dark.Orange, value: "9" });
 
     // Play card
-    player1.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player1Id, card: playCard });
+    player1.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player1Id, card: giveCard(roomId, player1Id, playCard) });
     const [serverAcknowledgement, player1played, nextPlayerP1, nextPlayerP2, cardEffectP1, cardEffectP2] = await Promise.all([
         player1.waitFor('PLAYED_CARD'),
         player2.waitFor('OPPONENT_PLAYED_CARD'),

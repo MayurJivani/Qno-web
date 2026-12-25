@@ -10,7 +10,7 @@ import { GameManager } from './GameManager';
 import { Logger } from '../utils/Logger';
 import { CardEffectEngine } from './CardEffectEngine';
 
-const rooms: Map<string, GameRoom> = new Map();
+export const rooms: Map<string, GameRoom> = new Map();
 const playerMap = new Map<WebSocket, { roomId: string, playerId: string }>();
 
 // Unambiguous alphabet (no 0/O/1/I) so a spoken or handwritten code stays readable
@@ -34,7 +34,7 @@ function generateUniqueRoomCode(): string {
 }
 
 /** Messages sent before a socket has a seat; everything else is bound to the socket's own seat. */
-const SEATLESS = new Set(['CREATE_ROOM', 'JOIN_ROOM', 'REJOIN_ROOM', 'GET_GAME_STATE']);
+const SEATLESS = new Set(['CREATE_ROOM', 'JOIN_ROOM', 'REJOIN_ROOM']);
 const MESSAGE_WINDOW_MS = 10_000;
 const MESSAGE_LIMIT = 60;
 
@@ -175,14 +175,18 @@ const handleMessage = (ws: WebSocket, message: string) => {
 				}
 				handleResetGame(ws, parsed.roomId, parsed.playerId);
 			},
-		'GET_GAME_STATE': () => sendGameState(ws),
-	};
+		};
 
 		// Every in-game action acts as the seat this socket joined, never as whatever
 		// roomId/playerId the message names: player ids are broadcast to the whole
 		// table, so trusting them let anyone play, draw or leave as anyone else.
 		// Own keys only: a type of "constructor" or "toString" is not an action.
 		const action = Object.prototype.hasOwnProperty.call(actions, parsed.type) ? actions[parsed.type] : undefined;
+		// One seat per socket: a second seat would orphan the first, which no close event then frees.
+		if (action && SEATLESS.has(parsed.type) && playerMap.has(ws)) {
+			ws.send(JSON.stringify({ type: 'ERROR', message: 'Already in a room' }));
+			return;
+		}
 		if (action && !SEATLESS.has(parsed.type)) {
 			const seat = playerMap.get(ws);
 			if (!seat) {
@@ -228,7 +232,6 @@ const joinRoom = (ws: WebSocket, roomIdInput: string, playerName: string) => {
 	if (!room) return ws.send(JSON.stringify({ type: 'ERROR', message: 'Room not found' }));
 	const playerId = uuidv4();
 	const sessionToken = uuidv4(); // Generate unique session token for reconnection
-	playerMap.set(ws, { roomId, playerId });
 	if (room.canJoin()) {
 		const newPlayer: Player = new Player(playerId, playerName, ws, sessionToken);
 		//addPlayer() function implicitly sends 'JOINED_ROOM' message to client and broadcasts 'NEW_PLAYER_JOINED' message to other players
@@ -473,7 +476,7 @@ const handleTeleportationSelection = (_ws: WebSocket, roomId: string, playerId: 
 	// Construct a proper Card object from the received data
 	// The frontend may only send one side (the visible inactive face), so we need to handle that
 	// We'll use the ID to find the actual card in the opponent's hand, which has both sides
-	if (!cardData || !cardData.id) {
+	if (typeof cardData?.id !== 'number') {
 		player.sendMessage({ type: 'ERROR', message: 'Invalid card data' });
 		return;
 	}
@@ -516,22 +519,6 @@ const handleResetGame = (ws: WebSocket, roomId: string, playerId: string) => {
 	room.resetForNewGame();
 	Logger.info("RESET_GAME", `Host: ${playerId} reset the game in room: ${roomId}`);
 }
-
-const sendGameState = (ws: WebSocket) => {
-	const gameState = {
-		rooms: Array.from(rooms.values()).map(room => ({
-			id: room.id,
-			players: Array.from(room.players.keys()),
-			deckSize: room.drawPileManager.getRemainingCardCount()
-		})),
-		playerMap: Array.from(playerMap.entries()).map(([_ws, data]) => ({
-			roomId: data.roomId,
-			playerId: data.playerId
-		}))
-	};
-
-	ws.send(JSON.stringify({ type: 'GAME_STATE', data: gameState }));
-};
 
 function checkValidity(roomId: string, playerId: string) {
 	const room: GameRoom | undefined = rooms.get(roomId);

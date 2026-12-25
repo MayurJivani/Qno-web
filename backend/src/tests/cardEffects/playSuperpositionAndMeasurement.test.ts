@@ -5,6 +5,7 @@ import { Colours } from '../../enums/cards/Colours';
 import { Card } from '../../models/Card';
 import { setupWebSocket } from '../../scripts/WebSocket';
 import { WebSockTestClient } from '../clients/WebSocketTestClient';
+import { giveCard } from '../clients/giveCard';
 
 let server: http.Server;
 let port: number;
@@ -79,25 +80,25 @@ test('Each player should receive correct hand and opponent hand', async () => {
 
     let cardOnTopOfDiscardPile: CardFace = discardPileTopP1.card;
 
-    let player1PlayCard: Card = new Card(1, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Light.Pauli_X }, { colour: Colours.Dark.Orange, value: "9" });
+    let player1PlayCard: Card = new Card(1001, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Light.Pauli_X }, { colour: Colours.Dark.Orange, value: "9" });
     // Player 1 plays card
-    player1.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player1Id, card: player1PlayCard });
+    player1.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player1Id, card: giveCard(roomId, player1Id, player1PlayCard) });
     let [newDiscardPileTopP1] = await Promise.all([
         player1.waitFor('DISCARD_PILE_TOP')
     ])
     cardOnTopOfDiscardPile = newDiscardPileTopP1.card;
 
-    let player2PlayCard: Card = new Card(2, { colour: Colours.Light.Blue, value: "9" }, { colour: Colours.WildCard.Black, value: ActionCards.WildCard.Superposition });
+    let player2PlayCard: Card = new Card(1002, { colour: Colours.Light.Blue, value: "9" }, { colour: Colours.WildCard.Black, value: ActionCards.WildCard.Superposition });
     // Player 2 plays card
-    player2.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player2Id, card: player2PlayCard });
+    player2.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player2Id, card: giveCard(roomId, player2Id, player2PlayCard) });
     let [newDiscardPileTopP2] = await Promise.all([
         player2.waitFor('DISCARD_PILE_TOP')
     ])
     cardOnTopOfDiscardPile = newDiscardPileTopP2.card;
 
-    let player3PlayCard: Card = new Card(3, { colour: Colours.Light.Blue, value: "9" }, { colour: Colours.WildCard.Black, value: ActionCards.WildCard.Measurement });
+    let player3PlayCard: Card = new Card(1003, { colour: Colours.Light.Blue, value: "9" }, { colour: Colours.WildCard.Black, value: ActionCards.WildCard.Measurement });
     // Player 3 plays card
-    player3.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player3Id, card: player3PlayCard });
+    player3.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player3Id, card: giveCard(roomId, player3Id, player3PlayCard) });
     let [newDiscardPileTopP3] = await Promise.all([
         player3.waitFor('DISCARD_PILE_TOP')
     ])

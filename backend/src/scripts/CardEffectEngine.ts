@@ -210,7 +210,7 @@ export class CardEffectEngine {
 
     // 'player' is the current player who played the teleportation card and 'fromPlayerId' is the id of the player from whose hand the card has been teleported
     public static handleTeleportationSelection(room: GameRoom, player: Player, fromPlayerId: string, cardSelected: Card) {
-        if (!room.teleportationState || room.teleportationState.awaitingPlayerId !== player.id) {
+        if (room.teleportationState?.status !== 'AWAITING_SELECTION' || room.teleportationState.awaitingPlayerId !== player.id) {
             player.sendMessage({
                 type: 'ERROR',
                 message: 'Not authorized to perform teleportation action.'
@@ -220,7 +220,7 @@ export class CardEffectEngine {
         }
 
         const fromPlayer = room.players.get(fromPlayerId);
-        if (!fromPlayer) {
+        if (!fromPlayer || fromPlayer.id === player.id) {
             player.sendMessage({
                 type: 'ERROR',
                 message: 'Invalid player selected.'
@@ -485,7 +485,7 @@ export class CardEffectEngine {
 
     // Handle entanglement selection - called from GameManager
     public static handleEntanglementSelection(room: GameRoom, player: Player, opponent1Id: string, opponent2Id: string) {
-        if (!room.entanglementState || room.entanglementState.awaitingPlayerId !== player.id) {
+        if (room.entanglementState?.status !== 'AWAITING_SELECTION' || room.entanglementState.awaitingPlayerId !== player.id) {
             player.sendMessage({
                 type: 'ERROR',
                 message: 'Not authorized to perform entanglement action.'
@@ -497,7 +497,7 @@ export class CardEffectEngine {
         const opponent1 = room.players.get(opponent1Id);
         const opponent2 = room.players.get(opponent2Id);
 
-        if (!opponent1 || !opponent2 || opponent1.id === opponent2.id) {
+        if (!opponent1 || !opponent2 || opponent1.id === opponent2.id || opponent1.id === player.id || opponent2.id === player.id) {
             player.sendMessage({
                 type: 'ERROR',
                 message: 'Invalid opponent selection. Must select 2 different opponents.'

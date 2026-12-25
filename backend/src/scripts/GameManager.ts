@@ -86,7 +86,23 @@ export class GameManager {
         });
     }
 
-    public static playCard(room: GameRoom, player: Player, card: Card) {
+    /** Out-of-turn moves, and moves while a drawn card still waits for PLAY or KEEP, are refused. */
+    private static canAct(room: GameRoom, player: Player): boolean {
+        let error: string | undefined;
+        if (room.status !== GameRoomStatus.IN_PROGRESS || room.getCurrentPlayerId() !== player.id) error = 'It is not your turn.';
+        else if (room.drawnCardAwaitingDecision?.has(player.id)) error = 'Choose to play or keep the card you drew first.';
+        if (error) player.sendMessage({ type: 'ERROR', message: error });
+        return !error;
+    }
+
+    public static playCard(room: GameRoom, player: Player, clientCard: Card) {
+        if (!this.canAct(room, player)) return;
+        // Play the server's copy: the client only names which of its own cards it means.
+        const card = player.getHandCards().find(c => c.id === clientCard?.id);
+        if (!card) {
+            player.sendMessage({ type: 'ERROR', message: 'That card is not in your hand.' });
+            return;
+        }
         // Check if teleportation is in progress and this player is waiting for selection
         if (room.teleportationState && room.teleportationState.status === 'AWAITING_SELECTION' 
             && room.teleportationState.awaitingPlayerId === player.id) {
@@ -329,6 +345,7 @@ export class GameManager {
     }
 
     public static drawCard(room: GameRoom, player: Player) {
+        if (!this.canAct(room, player)) return;
         // Check if teleportation is in progress and this player is waiting for selection
         if (room.teleportationState && room.teleportationState.status === 'AWAITING_SELECTION' 
             && room.teleportationState.awaitingPlayerId === player.id) {

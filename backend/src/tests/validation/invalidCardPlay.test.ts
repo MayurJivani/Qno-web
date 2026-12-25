@@ -1,6 +1,7 @@
 import http from 'http';
 import { setupWebSocketServer } from '../../scripts/WebSocket';
 import { WebSockTestClient } from '../clients/WebSocketTestClient';
+import { giveCard } from '../clients/giveCard';
 import { Card } from '../../models/Card';
 import { Colours } from '../../enums/cards/Colours';
 import { CardUtils } from '../../utils/CardUtils';
@@ -60,20 +61,20 @@ describe('Invalid Card Play Tests', () => {
         let invalidCard: Card;
         if (discardPileTop.colour === Colours.Light.Red) {
             invalidCard = new Card(
-                1,
+                1001,
                 { colour: Colours.Light.Blue, value: '9' },
                 { colour: Colours.Dark.Purple, value: '8' }
             );
         } else {
             invalidCard = new Card(
-                1,
+                1001,
                 { colour: Colours.Light.Red, value: '9' },
                 { colour: Colours.Dark.Purple, value: '8' }
             );
         }
 
         // Try to play invalid card
-        player1.send({ type: 'PLAY_CARD', roomId, playerId: player1Id, card: invalidCard });
+        player1.send({ type: 'PLAY_CARD', roomId, playerId: player1Id, card: giveCard(roomId, player1Id, invalidCard) });
 
         const errorMsg = await player1.waitFor('ERROR');
         expect(errorMsg.message).toContain('Invalid move');

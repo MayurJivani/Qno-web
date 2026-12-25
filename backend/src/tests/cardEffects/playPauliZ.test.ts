@@ -4,6 +4,7 @@ import { Colours } from '../../enums/cards/Colours';
 import { Card } from '../../models/Card';
 import { setupWebSocket } from '../../scripts/WebSocket';
 import { WebSockTestClient } from '../clients/WebSocketTestClient';
+import { giveCard } from '../clients/giveCard';
 import { CardFace } from '../../enums/cards/CardFace';
 import exp from 'constants';
 
@@ -79,18 +80,18 @@ test('Each player should receive correct hand and opponent hand', async () => {
 
 
     let cardOnTopOfDiscardPile: CardFace = discardPileTopP1.card;
-    let player1PlayCard: Card = new Card(1, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Light.Pauli_X }, { colour: Colours.Dark.Orange, value: "9" });
+    let player1PlayCard: Card = new Card(1001, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Light.Pauli_X }, { colour: Colours.Dark.Orange, value: "9" });
 
     // Play card
-    player1.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player1Id, card: player1PlayCard });
+    player1.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player1Id, card: giveCard(roomId, player1Id, player1PlayCard) });
     let [newDiscardPileTop] = await Promise.all([
         player1.waitFor('DISCARD_PILE_TOP')
     ])
 
     cardOnTopOfDiscardPile = newDiscardPileTop.card;
-    let player2PlayCard: Card = new Card(2, { colour: Colours.Light.Blue, value: "9" }, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Dark.Pauli_Z });
+    let player2PlayCard: Card = new Card(1002, { colour: Colours.Light.Blue, value: "9" }, { colour: cardOnTopOfDiscardPile.colour, value: ActionCards.Dark.Pauli_Z });
 
-    player2.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player2Id, card: player2PlayCard });
+    player2.send({ type: 'PLAY_CARD', roomId: roomId, playerId: player2Id, card: giveCard(roomId, player2Id, player2PlayCard) });
     const [serverAcknowledgement,
         player2playedP2,
         player2playedP3,

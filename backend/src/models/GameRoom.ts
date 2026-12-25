@@ -247,7 +247,12 @@ export class GameRoom {
             this.disconnectedPlayers.delete(playerId);
         }
 
-        // Update player's socket
+        // Unseat the old socket, or it could still act for this player and its close would mark them gone.
+        const oldSocket = player.socket;
+        if (oldSocket !== newSocket) {
+            playerMap.delete(oldSocket);
+            oldSocket.close();
+        }
         player.updateSocket(newSocket);
         playerMap.set(newSocket, { roomId: this.id, playerId });
 
